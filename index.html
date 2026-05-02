@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PLU Aldi Lagoa 39</title>
+    
+    <!-- Configurações para Web App (PWA) -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="PLU Finder">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#1e40af">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
+            background-color: #f3f4f6;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Ajuste para evitar zoom automático em iOS ao focar no input */
+        input[type="text"] {
+            font-size: 16px !important;
+        }
+        /* Impedir seleção de texto indesejada nos botões */
+        .no-select {
+            user-select: none;
+            -webkit-user-select: none;
+        }
+    </style>
+</head>
+<body class="text-gray-800 pb-10">
+
+    <!-- Cabeçalho -->
+    <header class="bg-blue-800 text-white p-5 text-center text-xl font-bold shadow-md sticky top-0 z-10 flex items-center justify-center gap-2">
+        🔍 PLU Aldi Lagoa 39
+    </header>
+
+    <!-- Contentor Principal -->
+    <main class="max-w-lg mx-auto p-4 mt-2">
+
+        <!-- Área de Pesquisa -->
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 mb-6 relative">
+            <input 
+                type="text" 
+                id="pesquisa" 
+                placeholder="Escreve o nome do produto..." 
+                onkeyup="procurar(false)"
+                class="w-full p-4 pr-12 text-lg rounded-xl bg-gray-50 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+            >
+            <button 
+                onclick="ativarVoz()" 
+                class="absolute right-6 top-6 text-2xl hover:scale-110 transition-transform focus:outline-none"
+                title="Pesquisa por voz"
+            >
+                🎤
+            </button>
+            <p class="text-xs text-gray-400 mt-3 text-center">Toca no 🎤 para falar ou escreve o nome.</p>
+        </div>
+
+        <!-- Resultados da Pesquisa -->
+        <div id="resultado" class="mb-6"></div>
+
+        <!-- Categorias -->
+        <div id="categorias">
+            <div class="mb-8">
+                <h2 class="text-2xl font-bold text-gray-700 mb-4 flex items-center gap-2">
+                    🍎 Fruta
+                </h2>
+                <div id="fruta" class="grid gap-3"></div>
+            </div>
+
+            <div class="mb-8">
+                <h2 class="text-2xl font-bold text-gray-700 mb-4 flex items-center gap-2">
+                    🥦 Legumes
+                </h2>
+                <div id="legumes" class="grid gap-3"></div>
+            </div>
+
+            <div class="mb-8">
+                <h2 class="text-2xl font-bold text-gray-700 mb-4 flex items-center gap-2">
+                    🥖 Pão
+                </h2>
+                <div id="pao" class="grid gap-3"></div>
+            </div>
+
+            <div class="mb-8">
+                <h2 class="text-2xl font-bold text-gray-700 mb-4 flex items-center gap-2">
+                    🥐 Pastelaria
+                </h2>
+                <div id="pastelaria" class="grid gap-3"></div>
+            </div>
+
+            <div>
+                <h2 class="text-2xl font-bold text-gray-700 mb-4 flex items-center gap-2">
+                    🐟 Peixe, Marisco & Outros
+                </h2>
+                <div id="outros" class="grid gap-3"></div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        const produtos = [
+            // Fruta
+            {nome:"banana",plu:"1",cat:"fruta"},
+            {nome:"maça royal gala",plu:"10",cat:"fruta"},
+            {nome:"maça fuji",plu:"13",cat:"fruta"},
+            {nome:"maça reineta",plu:"20",cat:"fruta"},
+            {nome:"abacate",plu:"24",cat:"fruta"},
+            {nome:"melão verde",plu:"29",cat:"fruta"},
+            {nome:"maça granny smith",plu:"37",cat:"fruta"},
+            {nome:"abacaxi",plu:"38",cat:"fruta"},
+            {nome:"clementina",plu:"43",cat:"fruta"},
+            {nome:"laranja",plu:"44",cat:"fruta"},
+            {nome:"maça pink lady",plu:"46",cat:"fruta"},
+            {nome:"uva roxa",plu:"55",cat:"fruta"},
+            {nome:"ameixa roxa",plu:"67",cat:"fruta"},
+            {nome:"lima",plu:"70",cat:"fruta"},
+            {nome:"mamão",plu:"71",cat:"fruta"},
+            {nome:"romã",plu:"72",cat:"fruta"},
+            {nome:"limão",plu:"75",cat:"fruta"},
+            {nome:"pêra rocha",plu:"77",cat:"fruta"},
+            {nome:"melão amarelo",plu:"79",cat:"fruta"},
+            {nome:"kiwi",plu:"87",cat:"fruta"},
+            {nome:"meloa gália",plu:"89",cat:"fruta"},
+            {nome:"pêra packhmas/williams",plu:"97",cat:"fruta"},
+            {nome:"anona",plu:"108",cat:"fruta"},
+            {nome:"maça golden",plu:"109",cat:"fruta"},
+            {nome:"ananás dos açores",plu:"120",cat:"fruta"},
+            {nome:"banana da madeira",plu:"128",cat:"fruta"},
+            {nome:"pêra general leclerc",plu:"135",cat:"fruta"},
+            {nome:"banana (norte)",plu:"136",cat:"fruta"},
+            {nome:"uva branca",plu:"150",cat:"fruta"},
+            {nome:"melancia riscada",plu:"298",cat:"fruta"},
+            {nome:"maracujá",plu:"335",cat:"fruta"},
+            {nome:"pêra conference",plu:"523",cat:"fruta"},
+            {nome:"banana bio",plu:"579",cat:"fruta"},
+            {nome:"manga",plu:"919",cat:"fruta"},
+            {nome:"pitaya",plu:"1036",cat:"fruta"},
+            {nome:"abacaxi honeyglow",plu:"1038",cat:"fruta"},
+
+            // Legumes
+            {nome:"pepino",plu:"2",cat:"legumes"},
+            {nome:"tomate salada",plu:"16",cat:"legumes"},
+            {nome:"curgete",plu:"21",cat:"legumes"},
+            {nome:"couve coração",plu:"52",cat:"legumes"},
+            {nome:"mandioca",plu:"54",cat:"legumes"},
+            {nome:"alface frisada",plu:"58",cat:"legumes"},
+            {nome:"chuchu",plu:"61",cat:"legumes"},
+            {nome:"couve flor",plu:"88",cat:"legumes"},
+            {nome:"couve lombardo",plu:"91",cat:"legumes"},
+            {nome:"pimento vermelho",plu:"101",cat:"legumes"},
+            {nome:"pimento verde",plu:"102",cat:"legumes"},
+            {nome:"abóbora butternut",plu:"127",cat:"legumes"},
+            {nome:"cenoura",plu:"132",cat:"legumes"},
+            {nome:"nabo",plu:"141",cat:"legumes"},
+            {nome:"tomate cacho",plu:"143",cat:"legumes"},
+            {nome:"batata doce",plu:"148",cat:"legumes"},
+            {nome:"brocolo",plu:"160",cat:"legumes"},
+            {nome:"feijão verde",plu:"167",cat:"legumes"},
+            {nome:"tomate alongado",plu:"174",cat:"legumes"},
+            {nome:"cebola",plu:"197",cat:"legumes"},
+            {nome:"alho",plu:"202",cat:"legumes"},
+            {nome:"batata vermelha",plu:"246",cat:"legumes"},
+            {nome:"tomate coração de boi",plu:"247",cat:"legumes"},
+            {nome:"beringela",plu:"285",cat:"legumes"},
+            {nome:"beterraba",plu:"354",cat:"legumes"},
+            {nome:"cebola nova",plu:"460",cat:"legumes"},
+            {nome:"batata branca",plu:"538",cat:"legumes"},
+            {nome:"gengibre",plu:"984",cat:"legumes"},
+
+            // Pão
+            {nome:"chapata crista",plu:"51",cat:"pao"},
+            {nome:"bola rústica",plu:"199",cat:"pao"},
+            {nome:"pão de rio maior com sementes",plu:"295",cat:"pao"},
+            {nome:"pão de abóbora e noz",plu:"306",cat:"pao"},
+            {nome:"pão de girassol",plu:"318",cat:"pao"},
+            {nome:"baguete rústica",plu:"320",cat:"pao"},
+            {nome:"pão rústico com massa mãe",plu:"346",cat:"pao"},
+            {nome:"pão da avó 400g",plu:"353",cat:"pao"},
+            {nome:"pão com leitão",plu:"355",cat:"pao"},
+            {nome:"papo seco",plu:"358",cat:"pao"},
+            {nome:"pão rústico",plu:"363",cat:"pao"},
+            {nome:"pão de cereais",plu:"377",cat:"pao"},
+            {nome:"bola de centeio",plu:"383",cat:"pao"},
+            {nome:"bola de lenha",plu:"413",cat:"pao"},
+            {nome:"cacetinho integral",plu:"455",cat:"pao"},
+            {nome:"baguete francesa",plu:"456",cat:"pao"},
+            {nome:"baguete cereais",plu:"496",cat:"pao"},
+            {nome:"broa de milho",plu:"510",cat:"pao"},
+            {nome:"pão da avó de centeio",plu:"782",cat:"pao"},
+            {nome:"pão de rio maior",plu:"839",cat:"pao"},
+            {nome:"pão com chouriço",plu:"950",cat:"pao"},
+            {nome:"bola rio maior",plu:"1017",cat:"pao"},
+            {nome:"pão de forma 500g",plu:"1077",cat:"pao"},
+            {nome:"cacetinho de trigo",plu:"1078",cat:"pao"},
+
+            // Pastelaria
+            {nome:"croissant de chocolate e avelãs",plu:"53",cat:"pastelaria"},
+            {nome:"lanche triplo brioche",plu:"73",cat:"pastelaria"},
+            {nome:"pão pretzel",plu:"125",cat:"pastelaria"},
+            {nome:"delicia de amêndoa",plu:"200",cat:"pastelaria"},
+            {nome:"bolo de arroz",plu:"251",cat:"pastelaria"},
+            {nome:"bolo do caco",plu:"331",cat:"pastelaria"},
+            {nome:"napolitana com chocolate",plu:"340",cat:"pastelaria"},
+            {nome:"dot chocolate",plu:"342",cat:"pastelaria"},
+            {nome:"croissant integral",plu:"374",cat:"pastelaria"},
+            {nome:"folhado misto",plu:"378",cat:"pastelaria"},
+            {nome:"pastel de nata",plu:"379",cat:"pastelaria"},
+            {nome:"croissant brioche com chocolate",plu:"405",cat:"pastelaria"},
+            {nome:"croissant brioche",plu:"407",cat:"pastelaria"},
+            {nome:"pão de deus",plu:"411",cat:"pastelaria"},
+            {nome:"tarte de amêndoa",plu:"417",cat:"pastelaria"},
+            {nome:"tarte de nata",plu:"418",cat:"pastelaria"},
+            {nome:"folhado de salsicha",plu:"465",cat:"pastelaria"},
+            {nome:"empanadilha de atum",plu:"490",cat:"pastelaria"},
+            {nome:"dot glacé",plu:"526",cat:"pastelaria"},
+            {nome:"croissant folhado",plu:"528",cat:"pastelaria"},
+            {nome:"queque de canela e noz",plu:"545",cat:"pastelaria"},
+            {nome:"delicia de maça com canela",plu:"709",cat:"pastelaria"},
+            {nome:"rissol de camarão",plu:"857",cat:"pastelaria"},
+            {nome:"coxinha de frango",plu:"863",cat:"pastelaria"},
+            {nome:"croquete de carne",plu:"899",cat:"pastelaria"},
+            {nome:"espiga de multicereais de chocolate",plu:"930",cat:"pastelaria"},
+            {nome:"pastel de bacalhau",plu:"970",cat:"pastelaria"},
+            {nome:"chamuça de carne",plu:"971",cat:"pastelaria"},
+            {nome:"dot cheesecake",plu:"4229",cat:"pastelaria"},
+            {nome:"empada de frango",plu:"90006",cat:"pastelaria"},
+
+            // Peixe, Marisco & Outros
+            {nome:"gambão argentino",plu:"131",cat:"outros"},
+            {nome:"lula inteira",plu:"201",cat:"outros"},
+            {nome:"ameijoa vietnamita",plu:"303",cat:"outros"},
+            {nome:"medalhões de pescada",plu:"454",cat:"outros"},
+            {nome:"camarão 60/80",plu:"487",cat:"outros"},
+            {nome:"camarão vannamei 20/30",plu:"986",cat:"outros"},
+            {nome:"cerveja marca própria",plu:"1058",cat:"outros"},
+            {nome:"cerveja marca fornecedor",plu:"1059",cat:"outros"},
+            {nome:"água s/ gás unidade",plu:"1060",cat:"outros"},
+            {nome:"sumos (unidade)",plu:"1061",cat:"outros"}
+        ];
+
+        function criarItemHTML(p) {
+            return `
+                <div class="bg-white p-4 rounded-xl shadow-sm flex justify-between items-center border border-gray-100 active:bg-blue-50 cursor-pointer transition no-select" onclick="falarTexto('${p.plu}')">
+                    <span class="text-lg font-medium capitalize text-gray-700">${p.nome}</span>
+                    <span class="text-blue-800 font-bold text-lg bg-blue-100 px-4 py-1.5 rounded-lg border border-blue-200 shadow-inner">PLU ${p.plu}</span>
+                </div>
+            `;
+        }
+
+        function mostrarLista() {
+            const divs = {
+                "fruta": document.getElementById("fruta"),
+                "legumes": document.getElementById("legumes"),
+                "pao": document.getElementById("pao"),
+                "pastelaria": document.getElementById("pastelaria"),
+                "outros": document.getElementById("outros")
+            };
+
+            Object.values(divs).forEach(div => div.innerHTML = "");
+
+            produtos.forEach(p => {
+                if (divs[p.cat]) {
+                    divs[p.cat].innerHTML += criarItemHTML(p);
+                }
+            });
+        }
+
+        function procurar(origemVoz = false) {
+            let inputElement = document.getElementById("pesquisa");
+            let input = inputElement.value.toLowerCase().trim();
+            let resultado = document.getElementById("resultado");
+            let categorias = document.getElementById("categorias");
+            
+            resultado.innerHTML = "";
+
+            if (input === "") {
+                categorias.classList.remove("hidden");
+                return;
+            }
+
+            categorias.classList.add("hidden");
+
+            let encontrados = produtos.filter(p => p.nome.includes(input));
+
+            if (encontrados.length > 0) {
+                encontrados.forEach((p, index) => {
+                    resultado.innerHTML += criarItemHTML(p);
+                    if (origemVoz && index === 0) {
+                        falarTexto(p.plu);
+                    }
+                });
+            } else {
+                resultado.innerHTML = `
+                    <div class="text-center text-gray-500 mt-6 bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                        <span class="text-3xl block mb-2">❌</span>
+                        Produto não encontrado
+                    </div>
+                `;
+            }
+        }
+
+        function ativarVoz() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) return;
+
+            const rec = new SpeechRecognition();
+            rec.lang = "pt-PT";
+            rec.start();
+
+            const inputElement = document.getElementById("pesquisa");
+            const originalPlaceholder = inputElement.placeholder;
+            inputElement.placeholder = "A escutar...";
+            
+            rec.onresult = function(e) {
+                let texto = e.results[0][0].transcript.toLowerCase().replace(/\.$/, ""); 
+                inputElement.value = texto;
+                procurar(true);
+            };
+
+            rec.onend = () => inputElement.placeholder = originalPlaceholder;
+        }
+
+        function falarTexto(texto) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                let fala = new SpeechSynthesisUtterance(texto);
+                fala.lang = "pt-PT";
+                window.speechSynthesis.speak(fala);
+            }
+        }
+
+        mostrarLista();
+    </script>
+</body>
+</html>
